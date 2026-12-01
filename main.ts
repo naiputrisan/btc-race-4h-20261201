@@ -179,7 +179,10 @@ function onBatch(state: BarsState, batch: Batch): OrderInput[] {
         max_slippage_bps: MAX_SLIPPAGE_BPS,
       }];
     }
-    if (posUsd >= 100) {
+    if (posUsd >= 100 && posUsd >= wantUsd) {
+      // A small position that is already at or under its target weight is
+      // left alone: selling it whole just pays a second round trip when
+      // the executor buys it back, and the schedule has slack to wait.
       return [{ side: 'sell', symbol: SYMBOL, qty, max_slippage_bps: MAX_SLIPPAGE_BPS }];
     }
     if (cashUsd >= PROBE_USD) {
